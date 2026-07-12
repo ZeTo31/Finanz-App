@@ -1,0 +1,51 @@
+// Personal Finance & Portfolio App – Prisma Schema (SQLite, lokal)
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// Manuell erfasste Cashflow-Transaktion (Einnahme/Ausgabe)
+model Transaction {
+  id          String   @id @default(cuid())
+  amount      Float // positiver Betrag; Vorzeichen ergibt sich aus `type`
+  type        String // "income" | "expense"
+  category    String // Miete, Essen, Gehalt, Abo, ...
+  date        DateTime
+  isRecurring Boolean  @default(false)
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([date])
+}
+
+// Portfolio-Position
+model Asset {
+  id        String   @id @default(cuid())
+  symbol    String // z.B. "AAPL"
+  shares    Float
+  buyPrice  Float
+  currency  String   @default("EUR")
+  createdAt DateTime @default(now())
+}
+
+// Tages-Cache für EOD-Kurse (max. 1x pro Ticker pro Tag von yahoo-finance2 holen)
+model PriceCache {
+  symbol    String   @id
+  price     Float
+  currency  String
+  fetchedAt DateTime
+}
+
+// Tages-Cache für EZB-Referenzkurse (max. 1x pro Tag alle Währungen in einem Abruf).
+// `rate` folgt der EZB-Konvention: Betrag der Fremdwährung pro 1 EUR (z.B. USD 1.08).
+model FxRate {
+  currency  String   @id // ISO-Code, z.B. "USD"
+  rate      Float
+  fetchedAt DateTime
+}
