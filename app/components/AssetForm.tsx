@@ -18,7 +18,7 @@ export function AssetForm() {
     <form ref={formRef} action={formAction} className="card space-y-4">
       <h2 className="text-lg font-semibold">Asset hinzufügen</h2>
 
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
           <label className="label" htmlFor="symbol">
             Ticker
@@ -49,7 +49,7 @@ export function AssetForm() {
         </div>
         <div>
           <label className="label" htmlFor="buyPrice">
-            Kaufpreis (Orig.-Währung)
+            Kaufpreis pro Aktie
           </label>
           <input
             id="buyPrice"
@@ -61,6 +61,15 @@ export function AssetForm() {
             placeholder="150,00"
             className="field"
           />
+        </div>
+        <div>
+          <label className="label" htmlFor="buyCurrency">
+            Kaufwährung
+          </label>
+          <select id="buyCurrency" name="buyCurrency" defaultValue="EUR" className="field">
+            <option value="EUR">EUR</option>
+            <option value="USD">USD</option>
+          </select>
         </div>
       </div>
 

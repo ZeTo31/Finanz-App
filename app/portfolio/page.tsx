@@ -96,7 +96,7 @@ export default async function PortfolioPage() {
                   <td className="p-3 text-right">{a.originalCurrency}</td>
                   <td className="p-3 text-right tabular-nums">
                     {a.originalPrice != null
-                      ? formatOriginal(a.originalPrice, a.originalCurrency)
+                      ? formatOriginal(a.originalPrice, a.quoteCurrency)
                       : "n/a"}
                   </td>
                   <td className="p-3 text-right tabular-nums">
