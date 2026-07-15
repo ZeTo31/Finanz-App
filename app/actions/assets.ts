@@ -15,6 +15,8 @@ const assetSchema = z.object({
     .transform((s) => s.toUpperCase().trim()),
   shares: z.coerce.number().positive("Anzahl muss größer als 0 sein"),
   buyPrice: z.coerce.number().positive("Kaufpreis muss größer als 0 sein"),
+  // Vom Nutzer gewählte Kaufwährung; bei ungültigem Wert Fallback auf EUR.
+  buyCurrency: z.enum(["EUR", "USD"]).catch("EUR"),
 });
 
 export async function addAsset(
@@ -25,17 +27,21 @@ export async function addAsset(
     symbol: formData.get("symbol"),
     shares: formData.get("shares"),
     buyPrice: formData.get("buyPrice"),
+    buyCurrency: formData.get("buyCurrency"),
   });
 
   if (!parsed.success) {
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Ungültige Eingabe" };
   }
 
-  // Originalwährung des Titels beim Anlegen aus dem Live-Kurs erfassen und
-  // persistieren. Kaufpreis wird in dieser Originalwährung erfasst.
-  const quote = await getQuote(parsed.data.symbol);
+  const { buyCurrency, ...rest } = parsed.data;
 
-  await prisma.asset.create({ data: { ...parsed.data, currency: quote.currency } });
+  // Live-Kurs holen, um den Tages-Cache vorzuwärmen (kein zusätzlicher
+  // API-Verbrauch dank Tagesbudget). Die gespeicherte `currency` ist die vom
+  // Nutzer gewählte Kaufwährung, in der `buyPrice` erfasst wurde.
+  await getQuote(rest.symbol);
+
+  await prisma.asset.create({ data: { ...rest, currency: buyCurrency } });
   revalidatePath("/portfolio");
   revalidatePath("/");
   return { ok: true };
@@ -51,11 +57,12 @@ export interface AssetWithQuote {
   id: string;
   symbol: string;
   shares: number;
-  buyPrice: number; // in Originalwährung
+  buyPrice: number; // in Kaufwährung
   currency: string; // Anzeige-/Basiswährung der Beträge (immer EUR)
-  originalCurrency: string; // Originalwährung des Titels (z.B. USD)
-  originalPrice: number | null; // aktueller Kurs in Originalwährung
-  fxRate: number | null; // verwendeter Faktor Originalwährung -> EUR (EUR = 1)
+  originalCurrency: string; // Kaufwährung des Assets (EUR/USD) – Bezug für buyPrice
+  quoteCurrency: string; // Währung des Live-Kurses laut Yahoo (Bezug für originalPrice)
+  originalPrice: number | null; // aktueller Kurs in quoteCurrency
+  fxRate: number | null; // verwendeter Faktor Kaufwährung -> EUR (EUR = 1)
   price: number | null; // aktueller Kurs in EUR
   cost: number; // Einstandswert in EUR
   currentValue: number | null; // aktueller Wert in EUR
@@ -79,12 +86,16 @@ export async function getAssetsWithQuotes(): Promise<AssetWithQuote[]> {
 
   return assets.map((a) => {
     const q = quotes.get(a.symbol.toUpperCase().trim());
+    // Kaufwährung (Bezug für buyPrice) und Kurswährung von Yahoo (Bezug für den
+    // Live-Kurs) sind entkoppelt: der Kaufpreis wird über die gewählte
+    // Kaufwährung, der Live-Kurs über die tatsächliche Kurswährung umgerechnet.
     const originalCurrency = a.currency;
+    const quoteCurrency = q?.currency ?? originalCurrency;
     const originalPrice = q?.price ?? null;
     const fxRate = fxToEurFactor(originalCurrency, fx.rates);
 
     const priceEur =
-      originalPrice != null ? convertToEur(originalPrice, originalCurrency, fx.rates) : null;
+      originalPrice != null ? convertToEur(originalPrice, quoteCurrency, fx.rates) : null;
     const buyPriceEur = convertToEur(a.buyPrice, originalCurrency, fx.rates);
 
     // Fällt die Umrechnung des Kaufpreises aus (exotische Währung ohne Kurs),
@@ -105,6 +116,7 @@ export async function getAssetsWithQuotes(): Promise<AssetWithQuote[]> {
       buyPrice: a.buyPrice,
       currency: "EUR",
       originalCurrency,
+      quoteCurrency,
       originalPrice,
       fxRate,
       price: priceEur,
