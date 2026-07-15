@@ -44,8 +44,16 @@ export function SpendingPieChart({ data }: { data: SpendingSlice[] }) {
               borderRadius: 8,
               color: "var(--foreground)",
             }}
+            itemStyle={{ color: "var(--foreground)" }}
           />
-          <Legend />
+          <Legend
+            wrapperStyle={{ fontSize: 12, paddingTop: 12 }}
+            iconType="circle"
+            iconSize={9}
+            formatter={(value) => (
+              <span style={{ color: "var(--foreground)" }}>{value}</span>
+            )}
+          />
         </PieChart>
       </ResponsiveContainer>
     </div>

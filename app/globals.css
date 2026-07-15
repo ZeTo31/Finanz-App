@@ -1,8 +1,18 @@
 @import "tailwindcss";
 
+/* Light-Mode-Basiswerte. Der Dark-Mode-Block unten überschreibt sie – daher
+   müssen die Light-Defaults ZUERST stehen (sonst gewinnt bei gleicher
+   Spezifität die spätere Regel und Dark Mode bliebe wirkungslos). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f7f9; /* leicht getönt, damit sich Karten abheben */
+  --foreground: #111418;
+  --card: #ffffff;
+  --border: #e3e6ea;
+  --border-hover: #cfd4db; /* dezente Rahmenaufhellung beim Hover */
+  --muted: #566072;
+  /* Finanzfarben (angenehm, nicht grell) – Grün/Rot nur für +/- Werte. */
+  --pos: #059669;
+  --neg: #dc2626;
 }
 
 @theme inline {
@@ -14,18 +24,15 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --card: #161616;
-    --border: #2a2a2a;
-    --muted: #9ca3af;
+    --background: #181b20; /* ruhiges Anthrazit, leicht bläulich – kein Reinschwarz */
+    --foreground: #eef1f5;
+    --card: #1f242b; /* klar heller als der Body -> Karten heben sich ab */
+    --border: #2f3742;
+    --border-hover: #3d4756; /* Hover: Rahmen leicht aufhellen */
+    --muted: #aab4c2; /* kontrastreicher, aber zurückhaltend */
+    --pos: #34d399; /* auf Dunkel gut lesbar, nicht grell */
+    --neg: #f87171;
   }
-}
-
-:root {
-  --card: #ffffff;
-  --border: #e5e7eb;
-  --muted: #6b7280;
 }
 
 body {
@@ -38,7 +45,49 @@ body {
   .card {
     background: var(--card);
     border: 1px solid var(--border);
-    @apply rounded-xl p-5 shadow-sm;
+    border-radius: 0.75rem; /* einheitlicher Radius für alle Karten */
+    padding: 1.25rem; /* Standard-Innenabstand (raw, damit .p-0 weiter greift) */
+    /* Dezente Elevation, damit sich Karten klar vom Hintergrund abheben. */
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.04), 0 1px 3px rgb(0 0 0 / 0.05);
+    transition:
+      border-color 0.15s ease,
+      box-shadow 0.15s ease;
+  }
+
+  /* Sehr dezenter Hover: Rahmen leicht aufhellen, Schatten minimal verstärken –
+     keine Größen-/Layoutverschiebung. */
+  .card:hover {
+    border-color: var(--border-hover);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.07);
+  }
+
+  /* Kompaktere KPI-Karte (einheitlich in der zweiten Reihe). */
+  .card-kpi {
+    padding: 1rem;
+  }
+
+  /* Dezente Hervorhebung (Portfolio G/V) über einen blauen Akzent – ohne die
+     übrigen Karten zu dominieren. */
+  .card-accent {
+    border-color: color-mix(in srgb, #3b82f6 40%, var(--border));
+    background: color-mix(in srgb, #3b82f6 6%, var(--card));
+  }
+  .card-accent:hover {
+    border-color: color-mix(in srgb, #3b82f6 55%, var(--border));
+  }
+
+  /* Einheitliche, gut lesbare KPI-Beschriftung. */
+  .stat-label {
+    @apply text-[11px] font-semibold uppercase tracking-wider;
+    color: var(--muted);
+  }
+
+  /* Vorzeichenfarben für Finanzwerte (app-weit einheitlich). */
+  .text-pos {
+    color: var(--pos);
+  }
+  .text-neg {
+    color: var(--neg);
   }
 
   .field {

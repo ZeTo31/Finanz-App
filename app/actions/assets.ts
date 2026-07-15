@@ -39,7 +39,16 @@ export async function addAsset(
   // Live-Kurs holen, um den Tages-Cache vorzuwärmen (kein zusätzlicher
   // API-Verbrauch dank Tagesbudget). Die gespeicherte `currency` ist die vom
   // Nutzer gewählte Kaufwährung, in der `buyPrice` erfasst wurde.
-  await getQuote(rest.symbol);
+  const quote = await getQuote(rest.symbol);
+
+  // Ticker-Validierung: liefert Yahoo keinen Kurs (unbekanntes Symbol), wird
+  // die Position nicht gespeichert.
+  if (quote.price == null) {
+    return {
+      ok: false,
+      error: "Ticker nicht gefunden. Bitte Symbol prüfen (z. B. P911.DE).",
+    };
+  }
 
   await prisma.asset.create({ data: { ...rest, currency: buyCurrency } });
   revalidatePath("/portfolio");

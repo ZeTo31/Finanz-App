@@ -25,12 +25,19 @@ export function PortfolioLineChart({ data }: { data: HistoryPoint[] }) {
     <div className="h-72 w-full">
       <ResponsiveContainer width="100%" height="100%">
         <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 8 }}>
-          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+          <CartesianGrid
+            strokeDasharray="3 3"
+            stroke="var(--border)"
+            strokeOpacity={0.6}
+            vertical={false}
+          />
           <XAxis
             dataKey="date"
             tick={{ fontSize: 11, fill: "var(--muted)" }}
             tickFormatter={(d: string) => d.slice(5)}
             minTickGap={24}
+            tickLine={false}
+            axisLine={{ stroke: "var(--border)" }}
           />
           <YAxis
             tick={{ fontSize: 11, fill: "var(--muted)" }}
@@ -38,6 +45,8 @@ export function PortfolioLineChart({ data }: { data: HistoryPoint[] }) {
             tickFormatter={(v: number) =>
               new Intl.NumberFormat("de-DE", { notation: "compact" }).format(v)
             }
+            tickLine={false}
+            axisLine={false}
           />
           <Tooltip
             formatter={(value) => [formatCurrency(Number(value)), "Wert"] as [string, string]}
@@ -47,6 +56,8 @@ export function PortfolioLineChart({ data }: { data: HistoryPoint[] }) {
               borderRadius: 8,
               color: "var(--foreground)",
             }}
+            itemStyle={{ color: "var(--foreground)" }}
+            labelStyle={{ color: "var(--muted)" }}
           />
           <Line
             type="monotone"
@@ -54,6 +65,7 @@ export function PortfolioLineChart({ data }: { data: HistoryPoint[] }) {
             stroke="#3b82f6"
             strokeWidth={2}
             dot={false}
+            activeDot={{ r: 4 }}
           />
         </LineChart>
       </ResponsiveContainer>

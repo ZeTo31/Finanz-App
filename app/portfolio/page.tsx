@@ -27,18 +27,18 @@ export default async function PortfolioPage() {
 
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <div className="card">
-          <p className="muted text-xs">Aktueller Wert</p>
-          <p className="mt-1 text-xl font-semibold">{formatCurrency(totalValue)}</p>
+          <p className="stat-label">Aktueller Wert</p>
+          <p className="mt-2 text-xl font-semibold">{formatCurrency(totalValue)}</p>
         </div>
         <div className="card">
-          <p className="muted text-xs">Einstand</p>
-          <p className="mt-1 text-xl font-semibold">{formatCurrency(totalCost)}</p>
+          <p className="stat-label">Einstand</p>
+          <p className="mt-2 text-xl font-semibold">{formatCurrency(totalCost)}</p>
         </div>
         <div className="card">
-          <p className="muted text-xs">G/V gesamt</p>
+          <p className="stat-label">G/V gesamt</p>
           <p
-            className={`mt-1 text-xl font-semibold ${
-              totalGain >= 0 ? "text-green-500" : "text-red-500"
+            className={`mt-2 text-xl font-semibold ${
+              totalGain >= 0 ? "text-pos" : "text-neg"
             }`}
           >
             {formatCurrency(totalGain)}{" "}
@@ -117,8 +117,8 @@ export default async function PortfolioPage() {
                       a.gain == null
                         ? "muted"
                         : a.gain >= 0
-                          ? "text-green-500"
-                          : "text-red-500"
+                          ? "text-pos"
+                          : "text-neg"
                     }`}
                   >
                     {a.gain != null ? (

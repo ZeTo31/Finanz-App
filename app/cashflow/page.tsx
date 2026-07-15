@@ -33,22 +33,22 @@ export default async function CashflowPage({
 
       <div className="grid grid-cols-3 gap-4">
         <div className="card">
-          <p className="muted text-xs">Einnahmen</p>
-          <p className="mt-1 text-xl font-semibold text-green-500">
+          <p className="stat-label">Einnahmen</p>
+          <p className="mt-2 text-xl font-semibold text-pos">
             {formatCurrency(income)}
           </p>
         </div>
         <div className="card">
-          <p className="muted text-xs">Ausgaben</p>
-          <p className="mt-1 text-xl font-semibold text-red-500">
+          <p className="stat-label">Ausgaben</p>
+          <p className="mt-2 text-xl font-semibold text-neg">
             {formatCurrency(expense)}
           </p>
         </div>
         <div className="card">
-          <p className="muted text-xs">Saldo</p>
+          <p className="stat-label">Saldo</p>
           <p
-            className={`mt-1 text-xl font-semibold ${
-              balance >= 0 ? "text-green-500" : "text-red-500"
+            className={`mt-2 text-xl font-semibold ${
+              balance >= 0 ? "text-pos" : "text-neg"
             }`}
           >
             {formatCurrency(balance)}
@@ -92,7 +92,7 @@ export default async function CashflowPage({
                 </div>
                 <span
                   className={`text-sm font-semibold tabular-nums ${
-                    t.type === "income" ? "text-green-500" : "text-red-500"
+                    t.type === "income" ? "text-pos" : "text-neg"
                   }`}
                 >
                   {t.type === "income" ? "+" : "−"}
